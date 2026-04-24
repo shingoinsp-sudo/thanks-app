@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>感謝ログ</title>
+</head>
+<body>
+
+<h2>感謝ログ</h2>
+
+<button onclick="setType('thanks')">👍 ありがとう</button>
+<button onclick="setType('help')">🙆‍♂️ 助かった</button>
+<button onclick="setType('nice')">💪 ナイス</button>
+
+<br><br>
+
+<input id="to" placeholder="誰に">
+<input id="memo" placeholder="一言">
+
+<br><br>
+
+<button onclick="submitData()">送信</button>
+
+<hr>
+
+<ul id="list"></ul>
+
+<script>
+let type = "thanks";
+
+// ★ここにWorkerのURL入れる
+const API = "https://frosty-paper-3e6f.shingoinsp.workers.dev/";
+
+function setType(t){
+  type = t;
+}
+
+async function submitData(){
+  const to = document.getElementById('to').value;
+  const memo = document.getElementById('memo').value;
+
+  await fetch(API, {
+    method: "POST",
+    body: JSON.stringify({
+      type,
+      to,
+      memo,
+      from: "自分"
+    })
+  });
+
+  load();
+}
+
+async function load(){
+  const res = await fetch(API);
+  const data = await res.json();
+
+  const list = document.getElementById('list');
+  list.innerHTML = data.map(d =>
+    `<li>${d.to}へ ${d.type} - ${d.memo}</li>`
+  ).join('');
+}
+
+load();
+</script>
+
+</body>
+</html>
